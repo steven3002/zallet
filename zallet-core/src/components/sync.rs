@@ -83,6 +83,9 @@ pub(crate) use status::{SyncStatus, SyncStatusReader, SyncStatusWriter};
 mod locator;
 mod steps;
 
+#[cfg(all(test, zallet_build = "wallet", feature = "zcashd-import"))]
+pub(crate) mod repro582_chain;
+
 #[derive(Debug)]
 pub(crate) struct WalletSync {}
 

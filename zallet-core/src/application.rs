@@ -32,6 +32,24 @@ use crate::{
 /// Application state
 pub static APP: AppCell<ZalletApp> = AppCell::new();
 
+/// The application configuration, as `APP.config()` returns it. The send paths read it
+/// through here so that the #582 reproductions can drive them in unit tests: test
+/// scaffolding, not part of the fix.
+#[cfg(all(zallet_build = "wallet", not(test)))]
+pub(crate) fn app_config() -> config::Reader<ZalletConfig> {
+    APP.config()
+}
+
+/// Unit tests do not boot the application, so the send paths they drive read the
+/// default configuration.
+#[cfg(all(zallet_build = "wallet", test))]
+pub(crate) fn app_config() -> config::Reader<ZalletConfig> {
+    static DEFAULT: OnceLock<config::Reader<ZalletConfig>> = OnceLock::new();
+    DEFAULT
+        .get_or_init(|| std::sync::Arc::new(ZalletConfig::default()))
+        .clone()
+}
+
 /// The chain backend registered for this process.
 static CHAIN_RUNTIME: OnceLock<&'static dyn ChainRuntime> = OnceLock::new();
 

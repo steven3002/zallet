@@ -40,6 +40,7 @@ use zcash_protocol::{
 use zip32::fingerprint::SeedFingerprint;
 
 use crate::{
+    application::app_config,
     components::{chain::Chain, database::DbConnection},
     fl,
     network::Network,
@@ -196,11 +197,10 @@ pub(super) fn confirmations_policy_for_minconf(
             ConfirmationsPolicy::new_symmetrical(NonZeroU32::MIN, true),
             |c| ConfirmationsPolicy::new_symmetrical(c, false),
         )),
-        None => {
-            APP.config().builder.confirmations_policy().map_err(|_| {
-                LegacyCode::Wallet.with_message(fl!("err-confirmations-policy-invalid"))
-            })
-        }
+        None => app_config()
+            .builder
+            .confirmations_policy()
+            .map_err(|_| LegacyCode::Wallet.with_message(fl!("err-confirmations-policy-invalid"))),
     }
 }
 
@@ -383,7 +383,7 @@ pub(super) fn propose_and_check(
 
     // Shielded change is split across several notes, per the wallet's note-management
     // configuration, so the account keeps a usable set of denominations.
-    let split_policy = APP.config().note_management.split_policy();
+    let split_policy = app_config().note_management.split_policy();
 
     // Change too small to be worth its own output is added to the fee instead.
     let dust_output_policy = DustOutputPolicy::default();
@@ -446,7 +446,7 @@ pub(super) fn propose_and_check(
 
     enforce_privacy_policy(&proposal, privacy_policy)?;
 
-    let actions_limit = APP.config().builder.limits.orchard_actions().into();
+    let actions_limit = app_config().builder.limits.orchard_actions().into();
     check_shielded_action_limits(&proposal, actions_limit).map_err(|e| {
         LegacyCode::Misc.with_message(fl!(
             "err-excess-shielded-actions",
@@ -1663,7 +1663,7 @@ pub(super) async fn broadcast_transactions<C: Chain>(
     txids: Vec<TxId>,
     transactions: Vec<Transaction>,
 ) -> RpcResult<SendResult> {
-    let broadcast = APP.config().external.broadcast();
+    let broadcast = app_config().external.broadcast();
     if broadcast {
         for tx in &transactions {
             chain.broadcast_transaction(tx).await.map_err(|e| {

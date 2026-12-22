@@ -116,6 +116,12 @@ mod z_shieldcoinbase;
 #[cfg(all(test, zallet_build = "wallet"))]
 mod tests;
 
+// Reproductions of #582 and #964 on today's code; test scaffolding, not part of the fix.
+#[cfg(all(test, zallet_build = "wallet", feature = "zcashd-import"))]
+mod repro582;
+#[cfg(all(test, zallet_build = "wallet", feature = "zcashd-import"))]
+mod verify582;
+
 pub(crate) use pczt_common::spawn_proving_cache_warmer;
 
 /// The general JSON-RPC interface, containing the methods provided in all Zallet builds.

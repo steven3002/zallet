@@ -1,7 +1,5 @@
 use std::convert::Infallible;
 
-use abscissa_core::Application;
-
 use jsonrpsee::core::{JsonValue, RpcResult};
 use rand::{rand_core::UnwrapErr, rngs::SysRng};
 use secrecy::ExposeSecret;
@@ -29,6 +27,7 @@ use zcash_protocol::TxId;
 
 use super::pczt_common::PROVING_SLOTS;
 use crate::{
+    application::app_config,
     components::{
         chain::Chain,
         database::Database,
@@ -45,7 +44,6 @@ use crate::{
         keystore::KeyStore,
     },
     fl,
-    prelude::APP,
 };
 
 #[cfg(all(zallet_build = "wallet", feature = "transparent-key-import"))]
@@ -156,7 +154,7 @@ pub(crate) async fn call<C: Chain>(
         //
         // TODO: also bound the serialized transaction size.
         // https://github.com/zcash/zallet/issues/255
-        let actions_limit: usize = APP.config().builder.limits.orchard_actions().into();
+        let actions_limit: usize = app_config().builder.limits.orchard_actions().into();
         if amounts.len() > actions_limit {
             return Err(LegacyCode::Misc.with_message(fl!(
                 "err-excess-recipients",
